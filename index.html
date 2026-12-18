@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Off-Grid Library setup guide</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+/* VOICE: calm field manual, plain words, for someone setting this up before trouble.
+   IDEA: a laminated quick-reference card from a survival kit: tabs per device, numbered steps.
+   PICTURE: the device picker itself, big tabs at the top, plus a what-works-where grid.
+   COLOUR and TYPE: olive drab field, white card stock, safety orange accent. Oswald titles, system sans body.
+   LAYOUT: one column of cards, max 980px; device tabs wrap on any screen; print shows every device. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4ee,#12160f);--card:light-dark(#ffffff,#1b2117);--ink:light-dark(#1b1f17,#e8ebe1);--mut:light-dark(#555d4c,#a9b19d);--od:#3b4a2a;--od2:light-dark(#4b5d36,#6c8350);--or:#d9480f;--line:light-dark(#d9dccf,#2e3628);--chip:light-dark(#eef0e6,#232a1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,"Arial Narrow","Segoe UI",sans-serif;font-weight:600;line-height:1.1;text-wrap:balance}
+header{background:var(--od);color:#f1f3ea;padding:clamp(26px,4vw,48px) max(5vw,16px) 22px}
+header h1{font-size:clamp(32px,6vw,50px);margin:0 0 8px}
+header p{margin:0;max-width:62ch;color:#d5dcc6}
+.strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.strip span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:5px 10px;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:0 max(4vw,14px) 40px}
+section{margin-top:28px}
+h2{font-size:clamp(24px,3.4vw,32px);margin:0 0 6px;color:var(--od2)}
+h3{font-size:20px;margin:18px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(14px,2.5vw,22px)}
+.lead{color:var(--mut);max-width:68ch;margin:0 0 12px}
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+#pick button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:58px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+#pick button small{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:2px}
+#pick button[aria-pressed=true]{border-color:var(--or);background:var(--or);color:#fff}
+#pick button[aria-pressed=true] small{color:#ffe3d6}
+#pick button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.dev{display:none}.dev.on{display:block}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:20px;background:var(--chip);color:var(--mut);margin:0 6px 8px 0}
+.tag.ok{background:#dcecd2;color:#264d18}.tag.tw{background:#fde4d6;color:#7a2a06}
+ol.st{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+ol.st>li{counter-increment:s;position:relative;padding:4px 0 10px 44px}
+ol.st>li::before{content:counter(s);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--od2);color:#fff;font:700 15px/30px "Segoe UI",sans-serif;text-align:center}
+.phase{font:600 13px "Segoe UI",sans-serif;color:var(--or);margin:16px 0 0}
+code,.p{font-family:Consolas,ui-monospace,monospace;font-size:.9em;background:var(--chip);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.note{border-left:4px solid var(--od2);background:var(--chip);padding:10px 12px;border-radius:6px;margin:10px 0}
+.warn{border-left:4px solid var(--or);background:light-dark(#fff3ec,#2a1a12);padding:10px 12px;border-radius:6px;margin:10px 0}
+.no{color:var(--mut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 7px;text-align:left;vertical-align:top}
+th{font:600 13px "Segoe UI",sans-serif;color:var(--mut)}
+td.c,th.c{text-align:center;white-space:nowrap}
+.y{color:#2f7a1f;font-weight:700}.h{color:#b45309;font-weight:700}.x{color:#b42318;font-weight:700}
+.key{font-size:13px;color:var(--mut);margin-top:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+ul{padding-left:20px}li{margin-bottom:4px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 16px 40px}
+#allbtn{font:600 14px "Segoe UI",sans-serif;border:1px solid var(--od2);background:transparent;color:var(--od2);border-radius:20px;padding:8px 14px;min-height:44px;cursor:pointer}
+.sh{display:none}@media(max-width:600px){.lg{display:none}.sh{display:inline}#matrix td:first-child{min-width:8.5em}td.c,th.c{padding-inline:3px}table{font-size:13px}th,td{padding:6px 4px}ol.st>li{padding-left:40px}}
+@media print{
+  @page{size:Letter;margin:.5in .55in}
+  body{background:#fff;color:#111;font-size:11pt}
+  header{background:#3b4a2a !important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #pick,#allbtn,.noprint,section[aria-labelledby=pickh]{display:none}
+  .dev{display:block !important;break-before:page}.dev:first-child{break-before:auto;margin-top:18px}
+  .card{border:1px solid #ccc}
+  section{break-inside:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Off-Grid Library: setup guide for every device</h1>
+  <p>A survival library on one drive (handbook, official manuals, Wikipedia, medical books and maps of every state) that works with no internet, no cell service and very little power. Pick your device and follow the steps.</p>
+  <div class="strip"><span>Works offline</span><span>About 337 GB, or less on a small drive</span><span>Free and legal sources</span><span>December 2026</span></div>
+</header>
+
+<main>
+<section aria-labelledby="pickh">
+  <h2 id="pickh">Pick your device</h2>
+  <div id="pick" role="group" aria-label="Device"></div>
+  <button id="allbtn" type="button">Show every device</button>
+</section>
+
+<section id="devices"></section>
+
+<section aria-labelledby="whereh">
+  <h2 id="whereh">What works where</h2>
+  <div class="card scroll">
+  <table>
+    <thead><tr><th>Part</th><th class="c"><span class="lg">Windows</span><span class="sh">Win</span></th><th class="c">Mac</th><th class="c">Linux</th><th class="c"><span class="lg">iPhone / iPad</span><span class="sh">iOS</span></th><th class="c"><span class="lg">Android</span><span class="sh">Andr.</span></th><th class="c"><span class="lg">Chromebook</span><span class="sh">Chrome</span></th></tr></thead>
+    <tbody id="matrix"></tbody>
+  </table>
+  <p class="key"><span class="y">✓</span> works from the drive · <span class="h">◐</span> works once you install a free app ahead of time · <span class="x">✗</span> not on this device</p>
+  </div>
+</section>
+
+<section aria-labelledby="geth">
+  <h2 id="geth">Step zero: the drive</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Which drive</h3>
+      <ul>
+        <li><b>Portable SSD (best):</b> survives drops, is fast, and phones can power it. 512 GB holds everything except the giant collections; 4 TB holds it all.</li>
+        <li><b>Hard drive (HDD):</b> fine as a home copy. It has spinning parts, so a drop can kill it, and most phones can't power one without a powered hub.</li>
+        <li><b>Thumb drive:</b> 32-128 GB carries the essentials, the AI, the medical books and the maps.</li>
+        <li>Get one with a <b>USB-C</b> plug, or a USB-C adapter, so it fits phones too.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Format it exFAT (first time only; this erases it)</h3>
+      <ul>
+        <li><b>Windows:</b> File Explorer › right-click the drive › Format › File system <b>exFAT</b> › Start.</li>
+        <li><b>Mac:</b> Disk Utility › pick the drive › Erase › Format <b>ExFAT</b>, Scheme GUID.</li>
+        <li><b>Linux:</b> Disks (GNOME) › the drive › Format Partition › <b>exFAT</b>, or <code>sudo mkfs.exfat -n OFFGRID /dev/sdX1</code>. Check the device name first.</li>
+      </ul>
+      <p class="no">exFAT is the one format that Windows, Mac, Linux, Android, iPhone and iPad can all read and write, and it holds big files.</p>
+    </div>
+    <div class="card">
+      <h3>Fill it</h3>
+      <ul>
+        <li><b>From an existing copy (easiest):</b> on a Windows PC with the library, double-click <code>MAKE-DRIVE.bat</code> and pick your drive. It copies the most important parts first and stops when the drive is full. It never deletes anything, and running it again finishes an interrupted copy.</li>
+        <li><b>Build your own:</b> the library files (.zim) are free at <code>library.kiwix.org</code>, the manuals come from FEMA, the Army, USDA, CDC and Ready.gov, and the maps come from state transportation sites and the USGS. Download them while you still have internet.</li>
+        <li>Check <code>CONTENTS.txt</code> on the drive: it lists what's on it and what was left out for space.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>What's on the drive</h3>
+      <ul>
+        <li><code>START.bat</code>: the Ask page with the AI (Windows)</li>
+        <li><code>SHARE.bat</code>: the same, shared with phones and tablets on the Wi-Fi</li>
+        <li><code>index.html</code>: the home page for any browser</li>
+        <li><code>handbook/</code>: 21-chapter handbook (web page, PDF, Kiwix copy)</li>
+        <li><code>manuals/</code>: official PDFs by topic</li>
+        <li><code>library/</code>: Wikipedia, medical, how-to (.zim)</li>
+        <li><code>maps/</code> and <code>apps/gpxsee/maps/</code>: maps</li>
+        <li><code>apps/phone/</code>: Android apps</li>
+        <li><code>IPHONE-START-HERE.pdf</code>: phone-sized iPhone guide</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="keeph">
+  <h2 id="keeph">Keep it working</h2>
+  <div class="card">
+    <ul>
+      <li><b>Every few months:</b> plug the drive in, open the handbook, a library book and a map. Charge every device.</li>
+      <li><b>Two copies:</b> one in use, one away from home. A metal box with a lid (an ammo can or a cookie tin) protects a drive from surges and EMP.</li>
+      <li><b>Print the essentials:</b> handbook chapters 00 Start here, 01 Water, 09 Sanitation, 10 Medical, 16 Grid-down and 17 Nuclear; the "do this first" card; your area's highway and topo maps. Paper works when every battery is dead.</li>
+      <li><b>Practice:</b> a page isn't training. First aid, water treatment, canning, gardening and radio all need hands-on practice.</li>
+    </ul>
+    <div class="warn"><b>Limits.</b> The handbook was written with AI help from official sources and safety-checked against them. Numbers no source could confirm are marked "unverified". Have a doctor, nurse or medic look over the medicine doses in chapter 10. AI answers can be wrong: open the linked source for anything that matters. Nothing here replaces a doctor or local authorities when they can be reached.</div>
+  </div>
+</section>
+</main>
+<footer>Off-Grid Library · setup guide · December 2026 · Made from free, legal sources: Kiwix, US government and university publications.<br>Tested on a Windows PC. The steps for other devices follow each app's normal use and haven't been tried on every device yet.</footer>
+
+<script>
+{
+const D=[
+{id:"windows",name:"Windows PC or laptop",sub:"Windows 10 / 11",tags:[["ok","Everything works, including the AI"],["","Nothing to install"]],html:`
+<p class="phase">Plug in</p>
+<ol class="st">
+<li>Plug the drive in and open it in File Explorer, then open the <code>OffGrid</code> folder.</li>
+<li>Double-click <b>START.bat</b>. A black window opens, then the Ask page opens in your browser. Keep the black window open while you use it; close it to stop.</li>
+<li>Type a question. The answer comes from the library, with numbered links to the exact pages. Click the links for anything that matters. On a slow or old PC, tick <b>Search only</b> to get the matching pages at once with no AI.</li>
+<li>The links at the top of the Ask page open the <b>Handbook</b>, the <b>Library</b> and the <b>Manuals and maps</b>.</li>
+<li><b>Maps:</b> double-click <b>MAPS.bat</b> and choose a region in the Map menu. The highway and topo maps in <code>maps/</code> are PDFs: double-click to open.</li>
+</ol>
+<p class="phase">If something won't start</p>
+<ul><li>Windows may warn about running START.bat: click <b>More info › Run anyway</b>.</li><li>No AI? Open <code>index.html</code> or <code>handbook/handbook.pdf</code> directly. They need nothing else.</li></ul>
+<div class="note"><b>Laptop on battery:</b> the AI uses the most power. Use "Search only" to stretch the battery, and dim the screen. A 1-2 kWh solar power station runs a laptop for days.</div>
+<p class="phase">Share with the family</p>
+<ol class="st">
+<li>Double-click <b>SHARE.bat</b> instead of START.bat. The black window shows a QR code and an address like <code>http://192.168.1.20:8380</code>.</li>
+<li>On each phone, tablet or laptop: join the same Wi-Fi (or this PC's <b>Mobile hotspot</b>, in Settings › Network), then point the camera at the QR code and tap the link, or type the address into the browser. No internet, nothing to install.</li>
+<li>The first time, Windows may ask about the firewall: tick <b>Private networks</b> and click <b>Allow</b>.</li>
+</ol>
+<div class="note">Everyone shares this PC's AI, so questions take turns. Anyone on that Wi-Fi can use it while the window is open; close it to stop sharing.</div>
+<p class="phase">Make more drives</p>
+<p>Double-click <b>MAKE-DRIVE.bat</b> to copy the library onto another drive, a thumb drive or a family member's drive.</p>`},
+{id:"mac",name:"Mac / MacBook",sub:"macOS",tags:[["ok","Handbook, manuals, library, maps"],["tw","No AI"]],html:`
+<p class="phase">Now, with internet</p>
+<ol class="st">
+<li>App Store: install <b>Kiwix</b>. It reads the library (Wikipedia, medical, how-to) and the handbook.</li>
+<li>Optional, for the maps of every state: download <b>GPXSee</b> for macOS from <code>gpxsee.org</code>. If macOS blocks it the first time, Control-click the app › Open.</li>
+</ol>
+<p class="phase">Plug in</p>
+<ol class="st">
+<li>Plug the drive in. It appears on the desktop and in Finder (exFAT works out of the box).</li>
+<li><b>Handbook:</b> open <code>OffGrid/handbook/handbook.html</code> in Safari or Chrome. Search, the glossary and the supply calculator work offline. Or open <code>handbook.pdf</code> in Preview.</li>
+<li><b>Manuals:</b> open any PDF in <code>OffGrid/manuals</code> with Preview. Press ⌘F to search inside one.</li>
+<li><b>Library:</b> in Kiwix, open a file › the drive › <code>OffGrid/library</code> › pick a .zim (start with the medical ones).</li>
+<li><b>Maps:</b> in GPXSee, load your region's <code>.map</code> file from <code>OffGrid/apps/gpxsee/maps</code>, or open the highway and topo PDFs in <code>OffGrid/maps</code>.</li>
+</ol>
+<div class="warn"><b>Not on a Mac:</b> START.bat, MAPS.bat and MAKE-DRIVE.bat are Windows programs, so the Ask AI page doesn't run. Kiwix and the handbook both have fast search instead.</div>`},
+{id:"linux",name:"Linux",sub:"Ubuntu, Mint, Fedora…",tags:[["ok","Handbook, manuals, library, maps"],["","Can share the library to the house"],["tw","No AI page"]],html:`
+<p class="phase">Now, with internet</p>
+<ol class="st">
+<li>Install <b>Kiwix</b>: <code>flatpak install flathub org.kiwix.desktop</code> (or the AppImage from <code>kiwix.org</code>).</li>
+<li>For the maps, install <b>GPXSee</b>: <code>flatpak install flathub com.gpxsee.GPXSee</code> (or from your distro).</li>
+<li>Optional, to share the library on home Wi-Fi: install <b>kiwix-tools</b> (<code>sudo apt install kiwix-tools</code> on Debian/Ubuntu).</li>
+</ol>
+<p class="phase">Plug in</p>
+<ol class="st">
+<li>Plug the drive in. It mounts under <code>/media/$USER/</code> (exFAT is built into modern kernels).</li>
+<li><b>Handbook:</b> open <code>OffGrid/handbook/handbook.html</code> in Firefox or Chrome, or the PDF.</li>
+<li><b>Manuals:</b> open the PDFs in <code>OffGrid/manuals</code> with any PDF viewer.</li>
+<li><b>Library:</b> Kiwix › open file › <code>OffGrid/library/*.zim</code>.</li>
+<li><b>Maps:</b> GPXSee › load your region's <code>.map</code> from <code>OffGrid/apps/gpxsee/maps</code>, or open the PDFs in <code>OffGrid/maps</code>.</li>
+</ol>
+<p class="phase">Share it with the whole house (no internet needed)</p>
+<p>A Linux laptop can serve the whole library to every phone and tablet on your home Wi-Fi or a travel router:</p>
+<p><code>kiwix-serve --port 8080 /media/$USER/OFFGRID/OffGrid/library/*.zim /media/$USER/OFFGRID/OffGrid/handbook/handbook.zim</code></p>
+<p>Then on any device on that network, open <code>http://&lt;laptop's IP&gt;:8080</code> in a browser. Keep it on your home network only; never open it to the internet.</p>
+<div class="warn"><b>Not on Linux:</b> the .bat files are Windows programs, so the Ask AI page doesn't run. A dedicated home server (see Home server) can add an offline AI.</div>`},
+{id:"iphone",name:"iPhone",sub:"iPhone 15 or newer (USB-C)",tags:[["ok","Handbook, manuals, library"],["tw","Maps need an app download ahead of time"],["tw","No AI"]],html:`
+<p class="phase">Now, with internet</p>
+<ol class="st">
+<li>App Store: install <b>Kiwix</b> and <b>Organic Maps</b> (or CoMaps). iPhones can't install apps from the drive.</li>
+<li>In Organic Maps, download your state and the states around it. iPhone map apps can't read the drive's map files.</li>
+</ol>
+<p class="phase">Plug in</p>
+<ol class="st">
+<li>Plug the drive into the USB-C port. Open <b>Files › Browse</b>: the drive is under Locations. Open <code>OffGrid</code>.</li>
+<li>Open <b>IPHONE-START-HERE.pdf</b>: a phone-sized guide with what to open in an emergency, by situation.</li>
+<li><b>Handbook and manuals:</b> PDFs open in Files. Tap the magnifying glass to search inside one.</li>
+<li><b>Library:</b> Kiwix › open a file › the drive › <code>OffGrid/library</code>. Start with <code>handbook/handbook.zim</code> and the medical books.</li>
+<li><b>Backup on the phone:</b> copy <code>handbook.pdf</code>, <code>handbook.zim</code>, the iPhone PDF and the small <code>zimgit-…</code> books (about 0.9 GB) to <b>On My iPhone</b>.</li>
+</ol>
+<div class="warn"><b>"Accessory requires too much power"?</b> That's a spinning hard drive. Use a powered USB-C hub between them, or an SSD or thumb drive. <b>Drive not showing?</b> It must be exFAT; iPhones can't read NTFS. Older iPhones with Lightning need Apple's Lightning to USB 3 Camera Adapter, which can take a charger.</div>
+<p class="no"><b>Not on iPhone:</b> the Ask AI page, the .map files and the Android apps.</p>`},
+{id:"ipad",name:"iPad",sub:"USB-C iPads",tags:[["ok","Handbook, manuals, library"],["tw","Maps need an app download ahead of time"],["tw","No AI"]],html:`
+<p class="phase">Now, with internet</p>
+<ol class="st">
+<li>App Store: install <b>Kiwix</b> and <b>Organic Maps</b> (or CoMaps). In Organic Maps, download your state and its neighbors.</li>
+</ol>
+<p class="phase">Plug in</p>
+<ol class="st">
+<li>Plug the drive into the iPad's USB-C port. <b>Files › Browse › Locations ›</b> the drive › <code>OffGrid</code>.</li>
+<li><b>Handbook:</b> <code>handbook/handbook.pdf</code>. The big screen makes it the best reading device here. Use Split View to keep the handbook beside a map or a manual.</li>
+<li><b>Manuals:</b> any PDF in <code>manuals/</code>. Search with the magnifying glass.</li>
+<li><b>Library:</b> Kiwix › open a file › <code>OffGrid/library</code>.</li>
+<li><b>Backup on the iPad:</b> copy the handbook PDF and .zim, plus the medical books if you have room, to <b>On My iPad</b>.</li>
+</ol>
+<div class="note">iPads give more power over USB-C than iPhones, but a spinning hard drive can still be refused. A powered hub or an SSD fixes it. Older iPads with Lightning need Apple's Lightning to USB 3 Camera Adapter.</div>
+<p class="no"><b>Not on iPad:</b> the Ask AI page, the .map files and the Android apps.</p>`},
+{id:"android",name:"Android phone or tablet",sub:"Samsung, Pixel, Motorola…",tags:[["ok","Handbook, manuals, library, maps"],["","Apps install from the drive"],["tw","No AI"]],html:`
+<p class="phase">Plug in (do this now, while you can fix problems)</p>
+<ol class="st">
+<li>Plug the drive in (USB-C, or a USB-C OTG adapter). Open the <b>Files</b> app › the drive › <code>OffGrid/apps/phone</code>.</li>
+<li>Tap each <b>.apk</b> to install it. Allow installs from Files when Android asks.
+<ul><li><b>Kiwix</b>: reads the handbook and library. Use this copy from the drive, not the Play Store one: the Play Store version can't open files on a USB drive on newer phones.</li><li><b>Cruiser</b>: maps of every state, straight from the drive.</li><li><b>Organic Maps or CoMaps</b>: easier maps with search and directions. Download your states while you have internet.</li></ul></li>
+<li><b>Library:</b> Kiwix › open file › the drive › <code>OffGrid/handbook/handbook.zim</code>, then any .zim in <code>OffGrid/library</code>. A file split into parts (<code>.zimaa</code>, <code>.zimab</code>…) opens by picking the <code>.zimaa</code> part.</li>
+<li><b>Maps:</b> Cruiser › menu › Map › External maps › your area's map in <code>OffGrid/apps/gpxsee/maps</code>. For contour lines: menu › Map › External map theme › <code>OffGrid/maps/themes/Elevate/Elevate.xml</code>.</li>
+<li><b>Manuals:</b> PDFs open from the Files app.</li>
+<li><b>Backup on the phone:</b> copy the handbook PDF and .zim, and your area's .map file, to the phone itself.</li>
+</ol>
+<div class="note">A spinning hard drive may not get enough power from a phone. Use a powered USB-C hub, or an SSD or thumb drive. An Android tablet works the same way, with a bigger screen.</div>
+<p class="no"><b>Not on Android:</b> the Ask AI page (Windows only).</p>`},
+{id:"chromebook",name:"Chromebook",sub:"ChromeOS",tags:[["ok","Handbook, manuals"],["tw","Library: copy books first"],["tw","No AI"]],html:`
+<p class="phase">Plug in</p>
+<ol class="st">
+<li>Plug the drive in and open the <b>Files</b> app (exFAT works).</li>
+<li><b>Handbook:</b> open <code>OffGrid/handbook/handbook.html</code> in Chrome, or the PDF.</li>
+<li><b>Manuals and PDF maps:</b> open them from Files.</li>
+<li><b>Library:</b> install <b>Kiwix</b> from the Play Store while you have internet. If it can't open books from the USB drive, copy the ones you need (handbook.zim and the medical books first) into <b>My files › Downloads</b> and open them from there.</li>
+<li><b>Maps:</b> install <b>Organic Maps</b> from the Play Store and download your states ahead of time. The highway PDFs work from the drive.</li>
+</ol>
+<p class="no"><b>Not on Chromebook:</b> the Ask AI page and the .bat files. Some Chromebooks can run Linux apps (Settings › Developers › Linux); with that, follow the Linux steps.</p>`},
+{id:"server",name:"Home server",sub:"one box, every device in the house",tags:[["","Optional"],["","Linux"]],html:`
+<p>For a household or group, one always-on computer can serve the library to every phone, tablet and laptop over home Wi-Fi, with no internet.</p>
+<ol class="st">
+<li><b>Simplest:</b> any Linux PC or laptop running <code>kiwix-serve</code> (see the Linux steps). Everyone opens it in a browser.</li>
+<li><b>Full kit:</b> <b>Project NOMAD</b> (<code>projectnomad.us</code>, free and open source) is an offline "internet in a box": the Kiwix library, Khan Academy lessons, offline maps and an optional local AI, all managed from a web page. It reads the same .zim files, so copy <code>OffGrid/library</code> into it instead of downloading everything again.</li>
+<li>If it has an AI, download the model <b>while you have internet</b>; it can't be fetched later.</li>
+<li>Power it from a solar station. A small low-power box beats a desktop.</li>
+</ol>
+<div class="warn"><b>Keep any home server on your home network only.</b> Never forward it through your router or open it to the internet.</div>`}];
+const M=[["Handbook (web page, PDF)","y","y","y","y","y","y"],["Official manuals (PDF)","y","y","y","y","y","y"],["Library: Wikipedia, medical, how-to","y","h","h","h","y","h"],["Maps of every state","y","h","h","h","y","h"],["Highway and topo PDF maps","y","y","y","y","y","y"],["Ask (AI with sources)","y","x","x","x","x","x"],["Make more drives (MAKE-DRIVE)","y","x","x","x","x","x"]];
+const S={y:'<span class="y" aria-label="works">✓</span>',h:'<span class="h" aria-label="install an app first">◐</span>',x:'<span class="x" aria-label="not available">✗</span>'};
+document.getElementById("matrix").innerHTML=M.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="c">${S[v]}</td>`).join("")}</tr>`).join("");
+document.getElementById("pick").innerHTML=D.map(d=>`<button type="button" data-id="${d.id}" aria-pressed="false">${d.name}<small>${d.sub}</small></button>`).join("");
+document.getElementById("devices").innerHTML=D.map(d=>`<div class="dev card" id="dev-${d.id}"><h2>${d.name}</h2>${d.tags.map(([c,t])=>`<span class="tag ${c}">${t}</span>`).join("")}${d.html}</div>`).join("");
+let all=false;
+function show(id){if(!D.some(d=>d.id===id))id=guess();all=false;
+  document.querySelectorAll("#pick button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===id));
+  document.querySelectorAll(".dev").forEach(e=>e.classList.toggle("on",e.id==="dev-"+id));
+  document.getElementById("allbtn").textContent="Show every device";}
+function guess(){const u=navigator.userAgent;if(/iPhone/.test(u))return"iphone";if(/iPad|Macintosh/.test(u)&&navigator.maxTouchPoints>1)return"ipad";if(/Android/.test(u))return"android";if(/CrOS/.test(u))return"chromebook";if(/Mac/.test(u))return"mac";if(/Linux/.test(u))return"linux";return"windows"}
+document.getElementById("pick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;try{history.replaceState(null,"","#"+b.dataset.id)}catch(_){}show(b.dataset.id);document.getElementById("dev-"+b.dataset.id).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})});
+document.getElementById("allbtn").addEventListener("click",()=>{all=!all;document.querySelectorAll(".dev").forEach(e=>e.classList.toggle("on",all||e.querySelector("h2")&&false));document.getElementById("allbtn").textContent=all?"Show one device":"Show every device";if(!all)show((location.hash||"").slice(1))});
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
